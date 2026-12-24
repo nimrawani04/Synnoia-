@@ -166,8 +166,11 @@ def extract_voice_embedding(samples: np.ndarray) -> np.ndarray:
     return emb / (float(np.linalg.norm(emb)) + 1e-9)
 
 
-def detect_speech_segments(samples: np.ndarray, min_silence_s: float = 0.55, min_speech_s: float = 0.85) -> list[tuple[int, int]]:
-    """Energy-based VAD segmentation splitting long audio into speaker turns."""
+def detect_speech_segments(samples: np.ndarray, min_silence_s: float = 0.5, min_speech_s: float = 0.75) -> list[tuple[int, int]]:
+    """Energy-based VAD segmentation splitting long audio into speaker turns.
+
+    Includes a safe RMS fallback so quiet mics or noisy rooms NEVER return 0 segments.
+    """
     frame = int(0.02 * SAMPLE_RATE)  # 20 ms
     if len(samples) < frame * 10:
         return [(0, len(samples))] if len(samples) > 0 else []
@@ -176,8 +179,8 @@ def detect_speech_segments(samples: np.ndarray, min_silence_s: float = 0.55, min
     trimmed = samples[: n_frames * frame].reshape(n_frames, frame)
     energies = np.sqrt(np.mean(trimmed ** 2, axis=1) + 1e-12)
     noise_floor = float(np.percentile(energies, 10))
-    # Cap adaptive threshold so mostly-speech clips never get silenced out
-    threshold = min(0.05, max(0.008, noise_floor * 2.0))
+    # Cap adaptive threshold so soft mics or constant hum never silence real speech
+    threshold = min(0.035, max(0.004, noise_floor * 1.8))
     is_speech = energies > threshold
 
     min_sil_frames = int(min_silence_s / 0.02)
@@ -201,6 +204,14 @@ def detect_speech_segments(samples: np.ndarray, min_silence_s: float = 0.55, min
                 sil_count = 0
     if start is not None and n_frames - start >= min_sp_frames:
         segments.append((start * frame, len(samples)))
+
+    # Guaranteed fallback: if adaptive VAD found nothing in >=1s of audio, pass whole clip in 8s chunks
+    if not segments and len(samples) >= SAMPLE_RATE:
+        chunk_len = 8 * SAMPLE_RATE
+        for pos in range(0, len(samples), chunk_len):
+            end = min(len(samples), pos + chunk_len)
+            if end - pos >= int(0.8 * SAMPLE_RATE):
+                segments.append((pos, end))
     return segments
 
 

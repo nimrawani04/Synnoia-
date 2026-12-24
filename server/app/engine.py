@@ -328,7 +328,6 @@ class MeetingEngine:
         if not segments:
             raise ValueError("No clear speech detected in the recording. Please speak closer to the mic and try again.")
 
-        transcribed_count = 0
         pending_turns: list[tuple[str, str, float, str]] = []
         for spk_id, _start_s, dur_s, seg_audio in segments:
             text, src = transcriber.transcribe_pcm(seg_audio)
@@ -336,12 +335,19 @@ class MeetingEngine:
                 continue
             pending_turns.append((spk_id, text, dur_s, src))
 
+        # Full-audio fallback: if individual slices came back empty, run Whisper once on the whole recording
+        if not pending_turns and len(samples) >= 8000:
+            full_text, full_src = transcriber.transcribe_pcm(samples)
+            if full_text:
+                pending_turns.append(("S1", full_text, round(len(samples) / 16000.0, 1), full_src))
+
         if not pending_turns:
             raise ValueError(
-                "Audio was recorded, but Whisper could not transcribe any words. "
-                "Please check your microphone volume and speak clearly."
+                "No words could be transcribed from the recording. "
+                "Please verify your microphone is active and speak clearly."
             )
 
+        transcribed_count = 0
         # Only swap active_state AFTER we actually have real transcribed turns!
         async with self._lock:
             if not append:

@@ -466,11 +466,13 @@ export const SynnioDashboard: React.FC<SynnioDashboardProps> = ({
                         const totalSec = Math.max(1, meeting.analytics.total_duration_s);
                         const share = Math.round((s.speaking_seconds / totalSec) * 100);
                         return (
-                          <button
+                          <div
                             key={s.id}
                             onClick={() => {
-                              onSelectSpeaker(s.id);
-                              onChangeSection("overview");
+                              if (renamingId !== s.id) {
+                                onSelectSpeaker(s.id);
+                                onChangeSection("overview");
+                              }
                             }}
                             className="text-left rounded-lg bg-[#14100d] border border-white/8 hover:border-white/25 p-2.5 transition cursor-pointer"
                           >
@@ -485,13 +487,14 @@ export const SynnioDashboard: React.FC<SynnioDashboardProps> = ({
                                 <form
                                   className="flex-1 flex gap-1 min-w-0"
                                   onClick={(e) => e.stopPropagation()}
-                                  onSubmit={async (e) => {
-                                    e.preventDefault();
-                                    if (renameVal.trim()) {
-                                      await onRenameSpeaker(s.id, renameVal.trim());
-                                    }
-                                    setRenamingId(null);
-                                  }}
+                                    onSubmit={async (e) => {
+                                      e.preventDefault();
+                                      e.stopPropagation();
+                                      if (renameVal.trim()) {
+                                        await onRenameSpeaker(s.id, renameVal.trim());
+                                      }
+                                      setRenamingId(null);
+                                    }}
                                 >
                                   <input
                                     autoFocus
@@ -541,7 +544,7 @@ export const SynnioDashboard: React.FC<SynnioDashboardProps> = ({
                               <span>{s.turn_count} turns</span>
                               <span>{s.speaking_seconds.toFixed(0)}s ({share}%)</span>
                             </div>
-                          </button>
+                          </div>
                         );
                       })}
                   </div>
