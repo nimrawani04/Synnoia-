@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Synnoia</string>
+    <string name="title_activity_main">Synnoia</string>
+    <string name="package_name">com.synnoia.app</string>
+    <string name="custom_url_scheme">com.synnoia.app</string>
+</resources>
