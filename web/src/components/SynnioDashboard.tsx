@@ -5,10 +5,13 @@ import {
   BookOpen,
   Copy,
   Crown,
+  FileText,
   GitBranch,
   LayoutDashboard,
   Lightbulb,
+  Link2,
   Network,
+  Pencil,
   Play,
   Plus,
   RotateCcw,
@@ -109,6 +112,9 @@ export const SynnioDashboard: React.FC<SynnioDashboardProps> = ({
   onUpdateIdeaStatus,
 }) => {
   const [copiedSummary, setCopiedSummary] = useState(false);
+  const [copiedShare, setCopiedShare] = useState(false);
+  const [renamingId, setRenamingId] = useState<string | null>(null);
+  const [renameVal, setRenameVal] = useState("");
   const spkMap = Object.fromEntries(meeting.speakers.map((s) => [s.id, s]));
   const topInf = meeting.analytics.most_influential_speaker_id
     ? spkMap[meeting.analytics.most_influential_speaker_id]
@@ -215,6 +221,29 @@ export const SynnioDashboard: React.FC<SynnioDashboardProps> = ({
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
+            <button
+              onClick={async () => {
+                const url = `${window.location.origin}/?meeting=${encodeURIComponent(meeting.id)}`;
+                try {
+                  await navigator.clipboard.writeText(url);
+                } catch {
+                  window.prompt("Copy shareable link:", url);
+                }
+                setCopiedShare(true);
+                window.setTimeout(() => setCopiedShare(false), 1800);
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/6 hover:bg-white/12 text-[#f7e6c4] text-[11px] font-medium border border-[#e7bd64]/20 transition cursor-pointer"
+              title="Copy shareable link to this meeting"
+            >
+              <Link2 className="w-3 h-3" /> {copiedShare ? "Copied!" : "Share"}
+            </button>
+            <a
+              href="/api/export/doc"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/6 hover:bg-white/12 text-[#f5f4f7]/85 text-[11px] font-medium border border-white/10 transition"
+              title="Download formatted Word document (.doc)"
+            >
+              <FileText className="w-3 h-3 text-[#e7bd64]" /> Word
+            </a>
             {isPlayingDemo ? (
               <button
                 onClick={onStopDemo}
@@ -452,9 +481,55 @@ export const SynnioDashboard: React.FC<SynnioDashboardProps> = ({
                               >
                                 {s.initials}
                               </span>
-                              <span className="text-xs font-semibold truncate" style={{ color: s.color }}>
-                                {s.name}
-                              </span>
+                              {renamingId === s.id ? (
+                                <form
+                                  className="flex-1 flex gap-1 min-w-0"
+                                  onClick={(e) => e.stopPropagation()}
+                                  onSubmit={async (e) => {
+                                    e.preventDefault();
+                                    if (renameVal.trim()) {
+                                      await onRenameSpeaker(s.id, renameVal.trim());
+                                    }
+                                    setRenamingId(null);
+                                  }}
+                                >
+                                  <input
+                                    autoFocus
+                                    value={renameVal}
+                                    onChange={(e) => setRenameVal(e.target.value)}
+                                    className="flex-1 min-w-0 rounded bg-[#0e0904] border border-[#e7bd64]/50 px-1.5 py-0.5 text-[11px] text-white focus:outline-none"
+                                  />
+                                  <button type="submit" className="text-[10px] px-1.5 rounded bg-[#e7bd64] text-[#0e0904] font-semibold cursor-pointer">
+                                    OK
+                                  </button>
+                                </form>
+                              ) : (
+                                <>
+                                  <span className="text-xs font-semibold truncate flex-1" style={{ color: s.color }}>
+                                    {s.name}
+                                  </span>
+                                  <span
+                                    role="button"
+                                    tabIndex={0}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setRenamingId(s.id);
+                                      setRenameVal(s.name);
+                                    }}
+                                    onKeyDown={(e) => {
+                                      if (e.key === "Enter") {
+                                        e.stopPropagation();
+                                        setRenamingId(s.id);
+                                        setRenameVal(s.name);
+                                      }
+                                    }}
+                                    title="Rename speaker (e.g. A, B, C, or student name)"
+                                    className="p-0.5 rounded hover:bg-white/10 text-[#f5f4f7]/45 hover:text-[#e7bd64] cursor-pointer"
+                                  >
+                                    <Pencil className="w-3 h-3" />
+                                  </span>
+                                </>
+                              )}
                             </div>
                             <div className="h-1.5 w-full bg-white/8 rounded-full overflow-hidden mb-1">
                               <div

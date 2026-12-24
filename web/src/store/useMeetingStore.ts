@@ -98,9 +98,15 @@ export const useMeetingStore = create<MeetingStore>((set, get) => ({
   connectSocket: () => {
     if (socketRef && socketRef.readyState <= WebSocket.OPEN) return;
 
-    // Fetch initial snapshot immediately so UI renders fast
-    fetch(apiUrl("/api/meeting"))
-      .then((r) => r.json())
+    // Fetch requested shared meeting (?meeting=<id>) or active meeting
+    const params = new URLSearchParams(window.location.search);
+    const sharedId = params.get("meeting");
+    const initPromise = sharedId
+      ? fetch(apiUrl(`/api/meetings/${sharedId}/activate`), { method: "POST" })
+          .then((r) => (r.ok ? r.json() : fetch(apiUrl("/api/meeting")).then((r2) => r2.json())))
+      : fetch(apiUrl("/api/meeting")).then((r) => r.json());
+
+    initPromise
       .then((data) => {
         if (data.meeting) {
           set({

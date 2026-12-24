@@ -230,6 +230,18 @@ async def import_transcript(
     return {"meeting": state.model_dump()}
 
 
+@app.get("/api/export/doc")
+def export_doc():
+    doc_html = engine.export_word_html()
+    safe_id = engine.active_state.id.replace('"', "")
+    filename = f"{safe_id}-notes.doc"
+    return PlainTextResponse(
+        content=doc_html,
+        media_type="application/msword",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
 @app.get("/api/export/csv")
 def export_csv():
     csv_text = engine.export_csv()

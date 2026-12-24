@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Download, FileAudio, FolderOpen, GitMerge, Pencil, Plus, Trash2, Upload, Users } from "lucide-react";
+import { Copy, Download, FileAudio, FileText, FolderOpen, GitMerge, Link2, Pencil, Plus, Printer, Trash2, Upload, Users } from "lucide-react";
 import type { MeetingSummary, Speaker } from "../types";
 
 interface HistoryTabProps {
@@ -35,6 +35,18 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
   const [editName, setEditName] = useState("");
   const [mergeSource, setMergeSource] = useState("");
   const [mergeTarget, setMergeTarget] = useState("");
+  const [shareCopied, setShareCopied] = useState(false);
+
+  const handleCopyShareLink = async () => {
+    const shareUrl = `${window.location.origin}/?meeting=${encodeURIComponent(activeId)}`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+    } catch {
+      window.prompt("Copy this shareable meeting link:", shareUrl);
+    }
+    setShareCopied(true);
+    window.setTimeout(() => setShareCopied(false), 2200);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -91,20 +103,41 @@ export const HistoryTab: React.FC<HistoryTabProps> = ({
             topic shifts, and influence scores.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <button
+            onClick={handleCopyShareLink}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#e7bd64]/18 hover:bg-[#e7bd64]/28 text-[#f7e6c4] text-xs font-semibold border border-[#e7bd64]/35 transition cursor-pointer"
+          >
+            {shareCopied ? <Copy className="w-3.5 h-3.5" /> : <Link2 className="w-3.5 h-3.5" />}
+            {shareCopied ? "Share Link Copied!" : "Copy Share Link"}
+          </button>
+          <a
+            href="/api/export/doc"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600/25 hover:bg-blue-600/35 text-blue-100 text-xs font-semibold border border-blue-400/35 transition"
+          >
+            <FileText className="w-3.5 h-3.5" />
+            Download Word (.doc)
+          </a>
+          <button
+            onClick={() => window.print()}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-semibold border border-slate-700 transition cursor-pointer"
+          >
+            <Printer className="w-3.5 h-3.5" />
+            Save PDF / Print
+          </button>
           <a
             href="/api/export/csv"
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-semibold border border-slate-700 transition"
           >
             <Download className="w-3.5 h-3.5" />
-            Export CSV
+            CSV
           </a>
           <a
             href="/api/export/json"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 text-blue-200 text-xs font-semibold border border-blue-500/35 transition"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-semibold border border-slate-700 transition"
           >
             <Download className="w-3.5 h-3.5" />
-            Export JSON
+            JSON
           </a>
           <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-600/20 hover:bg-amber-600/30 text-amber-200 text-xs font-semibold border border-amber-500/35 transition cursor-pointer">
             <FileAudio className="w-3.5 h-3.5" />
