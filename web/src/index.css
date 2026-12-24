@@ -31,8 +31,13 @@
     overflow-x: hidden;
   }
 
-  h1, h2, h3, h4 {
+  h1, h2, h3, h4, h5, h6 {
     font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  button, input, select, textarea {
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
   }
 
   ::selection {
@@ -40,9 +45,13 @@
     color: #fff;
   }
 
-  code,
-  .font-mono {
+  code {
     font-family: "JetBrains Mono", ui-monospace, monospace;
+  }
+
+  .font-mono {
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums;
   }
 }
 

@@ -214,7 +214,7 @@ export const useMeetingStore = create<MeetingStore>((set, get) => ({
       selectedTopicId: null,
       isPlayingDemo: false,
       activeTab: "overview",
-      composerOpen: true,
+      composerOpen: false,
     });
     await get().fetchMeetings();
   },

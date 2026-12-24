@@ -111,12 +111,18 @@ export default function App() {
   );
 
   const openDashboardSection = useCallback(
-    (sec: DashboardSection) => {
+    (sec: DashboardSection, freshMeeting = false) => {
       setShowAboutPage(false);
       setDashSection(sec);
+      if (freshMeeting) {
+        createMeeting(
+          `New Meeting (${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })})`,
+          "Ready to record real audio, import a transcript, or add turns."
+        );
+      }
       scrollToStoryUnit(18.0);
     },
-    [scrollToStoryUnit]
+    [scrollToStoryUnit, createMeeting]
   );
 
   // Sync DOM transforms inside the single WebGL2 rAF loop
@@ -177,7 +183,13 @@ export default function App() {
     return (
       <AboutPage
         onBackHome={() => closeAboutPage(false)}
-        onOpenStudio={() => closeAboutPage(true)}
+        onOpenStudio={() => {
+          createMeeting(
+            `New Meeting (${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })})`,
+            "Ready to record real audio, import a transcript, or add turns."
+          );
+          closeAboutPage(true);
+        }}
       />
     );
   }
@@ -235,7 +247,7 @@ export default function App() {
               <InstallAppButton />
             </div>
             <button
-              onClick={() => openDashboardSection("home")}
+              onClick={() => openDashboardSection("home", true)}
               className="px-4 py-2 rounded-full bg-[rgba(40,36,32,0.82)] hover:bg-[rgba(58,50,42,0.92)] border border-[#e7bd64]/20 text-[11px] font-semibold uppercase tracking-[0.09em] text-[#f5f4f7] transition cursor-pointer backdrop-blur-md"
             >
               Open Studio
