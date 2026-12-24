@@ -127,12 +127,12 @@ export default function App() {
 
   // Sync DOM transforms inside the single WebGL2 rAF loop
   const handleTick = useCallback((tau: number) => {
-    // 1. Hero fade/lift (τ 3.6 → 3.98)
+    // 1. Hero fade/lift (starts softly and fades out cleanly before hitting the top nav logo)
     if (heroElRef.current) {
-      const p = clamp01((tau - 3.6) / 0.38);
+      const p = clamp01((tau - 3.35) / 0.55);
       heroElRef.current.style.opacity = String(1 - p);
-      heroElRef.current.style.transform = `translate3d(0, ${-p * 75}vh, 0)`;
-      heroElRef.current.style.pointerEvents = p > 0.8 ? "none" : "auto";
+      heroElRef.current.style.transform = `translate3d(0, ${-p * 120}px, 0)`;
+      heroElRef.current.style.pointerEvents = p > 0.7 ? "none" : "auto";
     }
 
     // 2. Section B scramble trigger + slide (τ 4.8 → 7.9)
@@ -208,10 +208,13 @@ export default function App() {
         {/* WebGL2 Gold Energy Fibres background */}
         <FibreStage tauRef={tauRef} scrollSRef={scrollSRef} onTick={handleTick} />
 
-        {/* Fixed Navigation Bar (92u tall) */}
+        {/* Fixed Navigation Bar (92u tall) with subtle dark fade so scrolled text never clashes */}
         <header
           className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-5 sm:px-10"
-          style={{ height: "max(64px, calc(92 * var(--u)))" }}
+          style={{
+            height: "max(64px, calc(92 * var(--u)))",
+            background: "linear-gradient(180deg, rgba(11,10,9,0.92) 0%, rgba(11,10,9,0.55) 68%, rgba(11,10,9,0) 100%)",
+          }}
         >
           <button
             onClick={() => scrollToStoryUnit(0)}
@@ -266,14 +269,14 @@ export default function App() {
           </div>
           <h1
             className="font-normal tracking-[-0.022em] leading-[1.08] text-[#f5f4f7] min-h-[2.2em]"
-            style={{ fontSize: "clamp(32px, calc(50 * var(--u)), 56px)" }}
+            style={{ fontSize: "clamp(28px, calc(50 * var(--u)), 54px)" }}
           >
             <span className="block">{heroLine1.display || "Every Voice. Every Idea."}</span>
             <span className="block text-[#f7e6c4]">{heroLine2.display || "Mapped in Real Time."}</span>
           </h1>
           <p
-            className="hero-para-in mt-5 text-[#f5f4f7]/78 leading-relaxed max-w-[490px]"
-            style={{ fontSize: "clamp(14px, calc(16 * var(--u)), 17px)" }}
+            className="hero-para-in mt-4 text-[#f5f4f7]/78 leading-relaxed max-w-[490px] w-full"
+            style={{ fontSize: "clamp(13.5px, calc(16 * var(--u)), 16.5px)" }}
           >
             Record real meetings with unlimited participants, rename and merge
             voices freely, detect conflicts, track topic shifts, and discover

@@ -360,7 +360,7 @@ export const LiveRecorder: React.FC<LiveRecorderProps> = ({
                 </span>
               )}
             </div>
-            <p className="text-[11px] text-[#f5f4f7]/58 truncate">
+            <p className="text-[11px] text-[#f5f4f7]/58 whitespace-normal break-words">
               {errorMsg ? (
                 <span className="text-rose-300">{errorMsg}</span>
               ) : (
