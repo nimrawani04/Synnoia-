@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+server/.venv/
+*.egg-info/
+
+# Local env & runtime data
+.env
+/data/
+*.db
+*.sqlite
+*.sqlite3
+*.log
+*.tsbuildinfo
+
+# Node / Frontend build
+node_modules/
+web/node_modules/
+web/dist/
+dist/
+.vite/
+
+# Mobile build artifacts
+web/android/.gradle/
+web/android/build/
+web/android/app/build/
+web/android/local.properties
+web/ios/App/Pods/
+web/ios/App/build/
+*.apk
+*.aab
+*.ipa
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
