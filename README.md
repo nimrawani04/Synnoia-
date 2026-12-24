@@ -1,4 +1,4 @@
-# Synnoia — Real-Time Meeting & Classroom Intelligence
+# Synnoia — Real-Time Meeting & Discussion Intelligence
 
 > **Understand every voice. In any size discussion.**
 
