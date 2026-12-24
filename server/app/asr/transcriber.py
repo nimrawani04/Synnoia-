@@ -85,24 +85,51 @@ class Transcriber:
             return "", "asr_unavailable"
 
     def transcribe_pcm(self, samples: np.ndarray, sample_rate: int = 16000) -> tuple[str, str]:
-        """Transcribe a float32 mono PCM array (used by live WebSocket & diarized segments)."""
-        import wave
+        """Transcribe a float32 mono PCM array directly (bypasses av.open / temp WAV decoding)."""
+        audio = np.asarray(samples, dtype=np.float32)
+        if audio.ndim > 1:
+            audio = audio.mean(axis=1)
+        if sample_rate != 16000 and len(audio) > 0:
+            old_x = np.linspace(0.0, 1.0, len(audio))
+            new_len = max(1, int(len(audio) * (16000.0 / sample_rate)))
+            audio = np.interp(np.linspace(0.0, 1.0, new_len), old_x, audio).astype(np.float32)
 
-        pcm16 = np.clip(samples * 32767.0, -32768, 32767).astype(np.int16)
-        with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
-            tmp_path = Path(tmp.name)
-        try:
-            with wave.open(str(tmp_path), "wb") as wf:
-                wf.setnchannels(1)
-                wf.setsampwidth(2)
-                wf.setframerate(sample_rate)
-                wf.writeframes(pcm16.tobytes())
-            return self.transcribe_file(tmp_path)
-        finally:
+        if settings.sarvam_api_key:
+            import wave
+
+            pcm16 = np.clip(audio * 32767.0, -32768, 32767).astype(np.int16)
+            with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
+                tmp_path = Path(tmp.name)
             try:
-                tmp_path.unlink(missing_ok=True)
-            except Exception:
-                pass
+                with wave.open(str(tmp_path), "wb") as wf:
+                    wf.setnchannels(1)
+                    wf.setsampwidth(2)
+                    wf.setframerate(16000)
+                    wf.writeframes(pcm16.tobytes())
+                text = self._transcribe_sarvam(tmp_path)
+                if text:
+                    return text, "sarvam_saaras_v4"
+            except Exception as exc:
+                log.warning("Sarvam ASR failed, falling back to local Whisper: %s", exc)
+            finally:
+                try:
+                    tmp_path.unlink(missing_ok=True)
+                except Exception:
+                    pass
+
+        try:
+            model = self._get_whisper()
+            segments, _info = model.transcribe(
+                audio,
+                language="en",
+                vad_filter=False,
+                beam_size=1,
+            )
+            text = " ".join(seg.text.strip() for seg in segments if seg.text.strip()).strip()
+            return text, f"whisper_{self._resolve_model_name()}"
+        except Exception as exc:
+            log.warning("Local Whisper failed: %s", exc)
+            return "", "asr_unavailable"
 
     def _transcribe_whisper_file(self, audio_path: Path, language: str = "en") -> str:
         model = self._get_whisper()
