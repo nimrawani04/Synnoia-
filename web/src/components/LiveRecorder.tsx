@@ -112,6 +112,7 @@ export const LiveRecorder: React.FC<LiveRecorderProps> = ({
   const sampleRateRef = useRef<number>(48000);
   const timerRef = useRef<number | null>(null);
   const recRef = useRef<SpeechRecLike | null>(null);
+  const previewRef = useRef<string>("");
 
   const cleanupHardware = () => {
     recordingRef.current = false;
@@ -178,6 +179,9 @@ export const LiveRecorder: React.FC<LiveRecorderProps> = ({
       if (expectedSpeakers !== "auto") {
         form.append("expected_speakers", expectedSpeakers);
       }
+      if (previewRef.current.trim()) {
+        form.append("fallback_transcript", previewRef.current.trim());
+      }
 
       const resp = await fetch(apiUrl("/api/audio/upload"), {
         method: "POST",
@@ -240,6 +244,9 @@ export const LiveRecorder: React.FC<LiveRecorderProps> = ({
       streamRef.current = stream;
 
       const ctx = new AudioContext();
+      if (ctx.state === "suspended") {
+        await ctx.resume();
+      }
       ctxRef.current = ctx;
       sampleRateRef.current = ctx.sampleRate;
 
@@ -289,6 +296,7 @@ export const LiveRecorder: React.FC<LiveRecorderProps> = ({
               txt += ev.results[i][0].transcript + " ";
             }
             setPreviewText(txt.trim());
+            previewRef.current = txt.trim();
           };
           rec.onerror = () => {};
           rec.onend = () => {};
@@ -312,6 +320,7 @@ export const LiveRecorder: React.FC<LiveRecorderProps> = ({
     cleanupHardware();
     setPreviewText("");
     await uploadChunks(captured, sr, append);
+    previewRef.current = "";
   };
 
   const mm = Math.floor(elapsedS / 60);

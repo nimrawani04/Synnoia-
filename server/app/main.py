@@ -102,6 +102,7 @@ async def upload_audio(
     title: str = Form(default=""),
     append: bool = Form(default=False),
     expected_speakers: int = Form(default=0),
+    fallback_transcript: str = Form(default=""),
 ):
     raw_bytes = await file.read()
     filename = file.filename or "meeting.wav"
@@ -114,6 +115,7 @@ async def upload_audio(
             suffix=suffix,
             append=append,
             expected_speakers=expected_speakers if expected_speakers > 0 else None,
+            fallback_transcript=fallback_transcript,
         )
     except Exception as exc:
         raise HTTPException(status_code=400, detail=f"Audio processing failed: {exc}")

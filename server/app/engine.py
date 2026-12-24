@@ -318,6 +318,7 @@ class MeetingEngine:
         suffix: str = ".wav",
         append: bool = False,
         expected_speakers: int | None = None,
+        fallback_transcript: str = "",
     ) -> dict:
         """Diarize and transcribe an uploaded audio file via VAD + voice clustering + Whisper/Sarvam."""
         import uuid as _uuid
@@ -325,8 +326,6 @@ class MeetingEngine:
         samples = decode_audio_to_pcm16k(audio_bytes, suffix=suffix)
         router = self.router if append else SpeakerRouter()
         segments = diarize_samples(samples, router, expected_speakers=expected_speakers)
-        if not segments:
-            raise ValueError("No clear speech detected in the recording. Please speak closer to the mic and try again.")
 
         pending_turns: list[tuple[str, str, float, str]] = []
         for spk_id, _start_s, dur_s, seg_audio in segments:
@@ -341,9 +340,21 @@ class MeetingEngine:
             if full_text:
                 pending_turns.append(("S1", full_text, round(len(samples) / 16000.0, 1), full_src))
 
+        # Final safety fallback: use live browser SpeechRecognition words if server ASR returned empty
+        if not pending_turns and fallback_transcript.strip():
+            # Split fallback transcript cleanly into sentences and distribute across detected speakers
+            import re as _re
+
+            parts = [p.strip() for p in _re.split(r"(?<=[.?!])\s+", fallback_transcript.strip()) if p.strip()]
+            if not parts:
+                parts = [fallback_transcript.strip()]
+            spk_ids = [s[0] for s in segments] if segments else ["S1"]
+            for i, part in enumerate(parts):
+                pending_turns.append((spk_ids[i % len(spk_ids)], part, max(2.0, round(len(part.split()) * 0.45, 1)), "browser_live_asr"))
+
         if not pending_turns:
             raise ValueError(
-                "No words could be transcribed from the recording. "
+                f"No words could be transcribed (ASR provider: {transcriber.status()['provider']}). "
                 "Please verify your microphone is active and speak clearly."
             )
 
