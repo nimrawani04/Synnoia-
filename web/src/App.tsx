@@ -62,6 +62,7 @@ export default function App() {
   const [secCActive, setSecCActive] = useState(false);
   const [heroActive, setHeroActive] = useState(false);
   const [dashInteractive, setDashInteractive] = useState(false);
+  const [autoStartSignal, setAutoStartSignal] = useState(0);
 
   const tauRef = useRef(3.2);
   const scrollSRef = useRef(0);
@@ -269,7 +270,10 @@ export default function App() {
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-3">
             <button
-              onClick={() => openDashboardSection("home")}
+              onClick={() => {
+                openDashboardSection("home");
+                setAutoStartSignal((n) => n + 1);
+              }}
               className="cta-wipe-in inline-flex items-center gap-2.5 pl-5 pr-2 py-2 rounded-full bg-[#f5f4f7] text-[#0e0904] text-xs font-semibold uppercase tracking-[0.09em] hover:bg-[#f7e6c4] transition cursor-pointer shadow-lg shadow-black/40"
             >
               Start Recording
@@ -372,6 +376,7 @@ export default function App() {
               onLoadDemo={loadDemo}
               onOpenComposer={() => setComposerOpen(true)}
               onMeetingUpdated={setMeeting}
+              autoStartSignal={autoStartSignal}
               onAddTurn={addTurn}
               onCreateMeeting={createMeeting}
               onActivateMeeting={activateMeeting}

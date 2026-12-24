@@ -7,6 +7,8 @@ interface LiveRecorderProps {
   onMeetingUpdated: (meeting: MeetingState) => void;
   onRenameSpeaker?: (speakerId: string, name: string, role?: string) => Promise<void>;
   onOpenGuide?: () => void;
+  /** Increment to trigger a fresh recording immediately from the Hero button */
+  autoStartSignal?: number;
 }
 
 /** Downsample arbitrary-rate Float32 mono PCM to 16 kHz and encode as 16-bit PCM WAV Blob. */
@@ -87,6 +89,7 @@ export const LiveRecorder: React.FC<LiveRecorderProps> = ({
   onMeetingUpdated,
   onRenameSpeaker,
   onOpenGuide,
+  autoStartSignal = 0,
 }) => {
   const [recording, setRecording] = useState(false);
   const [processing, setProcessing] = useState(false);
@@ -140,6 +143,17 @@ export const LiveRecorder: React.FC<LiveRecorderProps> = ({
     ctxRef.current = null;
   };
 
+  const lastSignalRef = useRef(0);
+  useEffect(() => {
+    if (autoStartSignal > 0 && autoStartSignal !== lastSignalRef.current) {
+      lastSignalRef.current = autoStartSignal;
+      if (!recordingRef.current && !processing) {
+        startRecording(false);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoStartSignal]);
+
   useEffect(() => {
     return () => cleanupHardware();
   }, []);
@@ -192,10 +206,11 @@ export const LiveRecorder: React.FC<LiveRecorderProps> = ({
   };
 
   const startRecording = async (shouldAppend: boolean) => {
-    setErrorMsg(null);
-    setPreviewText("");
-    setAppendMode(shouldAppend);
-    chunksRef.current = [];
+      setErrorMsg(null);
+      setPreviewText("");
+      setAppendMode(shouldAppend);
+      setLastDetected([]);
+      chunksRef.current = [];
 
     if (!navigator.mediaDevices?.getUserMedia) {
       setErrorMsg("Microphone API unavailable. Use HTTPS or http://localhost.");
@@ -203,6 +218,22 @@ export const LiveRecorder: React.FC<LiveRecorderProps> = ({
     }
 
     try {
+      // Immediately switch to a clean blank meeting when starting a new recording
+      if (!shouldAppend) {
+        const resp = await fetch(apiUrl("/api/meetings"), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: `New Recording (${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })})`,
+            description: "Recording in progress — title will auto-update from the discussion.",
+          }),
+        });
+        if (resp.ok) {
+          const data = await resp.json();
+          if (data.meeting) onMeetingUpdated(data.meeting as MeetingState);
+        }
+      }
+
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: true, noiseSuppression: true },
       });

@@ -55,6 +55,7 @@ interface SynnioDashboardProps {
   onLoadDemo: () => Promise<void>;
   onOpenComposer: () => void;
   onMeetingUpdated: (meeting: MeetingState) => void;
+  autoStartSignal?: number;
   onAddTurn: (payload: {
     speaker_name: string;
     speaker_role?: string;
@@ -101,6 +102,7 @@ export const SynnioDashboard: React.FC<SynnioDashboardProps> = ({
   onLoadDemo,
   onOpenComposer,
   onMeetingUpdated,
+  autoStartSignal = 0,
   onCreateMeeting,
   onActivateMeeting,
   onDeleteMeeting,
@@ -262,8 +264,9 @@ export const SynnioDashboard: React.FC<SynnioDashboardProps> = ({
             <button
               onClick={onLoadDemo}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/6 hover:bg-white/12 text-[#f5f4f7]/85 text-[11px] font-medium border border-white/10 transition cursor-pointer"
+              title="Load the built-in 20-speaker sample dataset"
             >
-              <RotateCcw className="w-3 h-3" /> Reset Sample
+              <RotateCcw className="w-3 h-3" /> Load Sample Demo
             </button>
             <button
               onClick={onOpenComposer}
@@ -281,6 +284,7 @@ export const SynnioDashboard: React.FC<SynnioDashboardProps> = ({
             onMeetingUpdated={onMeetingUpdated}
             onRenameSpeaker={onRenameSpeaker}
             onOpenGuide={() => onChangeSection("guide")}
+            autoStartSignal={autoStartSignal}
           />
 
           {section === "home" && (
