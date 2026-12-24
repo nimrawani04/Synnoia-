@@ -1,0 +1,57 @@
+{
+  "id": "all-hands-20-speakers",
+  "title": "Q1 Product & Launch Strategy (20 Participants)",
+  "description": "Data-driven 20-speaker meeting analyzed dynamically by the real Synnio engine — topics, conflicts, ideas, influence graph, and summary are all computed from the raw transcript.",
+  "turns": [
+    { "speaker": "Aarav Mehta", "role": "Product Lead", "duration_s": 9.0, "text": "Let's align on our Q1 mobile launch timeline. Our target date right now is February 15th to ship the new meeting pad." },
+    { "speaker": "Rohan Kapoor", "role": "Engineering VP", "duration_s": 10.5, "text": "I disagree with February 15th. We still have offline sync bugs and latency risks. I think we should delay the launch to March 10th." },
+    { "speaker": "Dev Joshi", "role": "Sales Director", "duration_s": 8.4, "text": "I disagree with delaying the release to March. Enterprise clients expect a mid-February milestone and a delay puts renewals at risk." },
+    { "speaker": "Priya Nair", "role": "Design Director", "duration_s": 11.2, "text": "What if we do a two-stage launch timeline? Ship the core recorder in February for pilots, then release full analytics in March." },
+    { "speaker": "Neha Kulkarni", "role": "Mobile Lead", "duration_s": 7.4, "text": "I agree with Priya's two-stage plan. Splitting core capture from graphs cuts mobile QA risk in half." },
+    { "speaker": "Siddharth Rao", "role": "QA Manager", "duration_s": 7.1, "text": "Building on Priya's approach, we should run a tight beta testing checklist for the February milestone." },
+    { "speaker": "Tara Banerjee", "role": "Release Ops", "duration_s": 6.8, "text": "That makes sense. Let's lock in the phased February and March launch timeline as our official plan." },
+    { "speaker": "Rohan Kapoor", "role": "Engineering VP", "duration_s": 5.5, "text": "Agreed, that compromise works for engineering." },
+
+    { "speaker": "Vikram Rao", "role": "Pricing & Finance", "duration_s": 9.6, "text": "Moving on to pricing strategy and budget margins. Should we offer a freemium tier or go strictly paid-only subscription?" },
+    { "speaker": "Meera Iyer", "role": "Growth & Marketing", "duration_s": 8.9, "text": "I propose a generous freemium tier so teams invite colleagues before hitting a paywall." },
+    { "speaker": "Vikram Rao", "role": "Pricing & Finance", "duration_s": 9.1, "text": "I have concerns about unlimited free pricing. Transcription cost will hurt our margin if free users don't convert." },
+    { "speaker": "Ananya Verma", "role": "Customer Success", "duration_s": 10.2, "text": "Adding to Meera's idea, what if we offer 3 free meetings per month and then a paid Pro tier at 15 dollars?" },
+    { "speaker": "Priya Nair", "role": "Design Director", "duration_s": 7.8, "text": "Great idea Ananya. Locking CSV export and team history behind the Pro tier creates a clean upgrade flow." },
+    { "speaker": "Karan Malhotra", "role": "RevOps Analyst", "duration_s": 7.9, "text": "I agree with Ananya's metered pricing model. Our margin simulation shows positive unit economics at 15 dollars." },
+    { "speaker": "Ishaan Gupta", "role": "Enterprise AE", "duration_s": 6.9, "text": "I support that too. Sales can bundle custom enterprise pricing on top of the Pro subscription." },
+    { "speaker": "Vikram Rao", "role": "Pricing & Finance", "duration_s": 6.2, "text": "Let's adopt the metered freemium pricing strategy: 3 free meetings and 15 dollar Pro tier." },
+
+    { "speaker": "Meera Iyer", "role": "Growth & Marketing", "duration_s": 9.4, "text": "Shifting to marketing and growth channels. I recommend putting 60% of our campaign budget into creator demos and social content." },
+    { "speaker": "Dev Joshi", "role": "Sales Director", "duration_s": 8.8, "text": "I disagree with putting 60% into influencer marketing. Enterprise buyers respond better to targeted webinar ads and referral campaigns." },
+    { "speaker": "Ritu Sharma", "role": "Content Strategist", "duration_s": 7.6, "text": "What if we build a shareable interactive debate graph campaign that both creators and enterprise sales can use?" },
+    { "speaker": "Priya Nair", "role": "Design Director", "duration_s": 8.0, "text": "Love that idea Ritu. Building on Ritu's concept, the visual influence graph becomes our viral growth funnel." },
+    { "speaker": "Arjun Nair", "role": "Demand Gen", "duration_s": 7.2, "text": "Makes sense. A 50/50 split between creator content and enterprise webinar ads aligns both teams." },
+    { "speaker": "Pooja Desai", "role": "Community Lead", "duration_s": 6.6, "text": "I support Ritu's interactive graph campaign and will prepare community templates by Friday." },
+    { "speaker": "Dev Joshi", "role": "Sales Director", "duration_s": 6.1, "text": "Agreed, let's finalize the 50/50 marketing campaign split." },
+
+    { "speaker": "Kabir Sen", "role": "AI Architect", "duration_s": 10.6, "text": "Next topic: our AI assistant feature and voice pipeline. We need to decide between cloud LLM APIs and local model accuracy." },
+    { "speaker": "Rohan Kapoor", "role": "Engineering VP", "duration_s": 9.5, "text": "Building a custom fine-tuned LLM pipeline is too risky right now. We should use Gemini cloud API only." },
+    { "speaker": "Kabir Sen", "role": "AI Architect", "duration_s": 10.1, "text": "What if we use a hybrid AI architecture? Instant local rules and voice clustering by default, with optional Gemini cloud when a key is set." },
+    { "speaker": "Maya Krishnan", "role": "ML Engineer", "duration_s": 8.2, "text": "I agree with Kabir's hybrid model. Zero-key local AI keeps latency low and avoids cloud outages." },
+    { "speaker": "Nikhil Verma", "role": "Backend Lead", "duration_s": 7.5, "text": "Building on Kabir's proposal, automatic fallback to local rules makes the WebSocket pipeline rock-solid." },
+    { "speaker": "Neha Kulkarni", "role": "Mobile Lead", "duration_s": 6.4, "text": "I fully support hybrid AI for mobile meetings with flaky Wi-Fi." },
+    { "speaker": "Aarav Mehta", "role": "Product Lead", "duration_s": 5.8, "text": "Let's finalize Kabir's hybrid local-first AI architecture as our official plan." },
+
+    { "speaker": "Zoya Khan", "role": "Security & Compliance", "duration_s": 11.4, "text": "Moving on to security and rollout compliance. Storing raw audio on disk is a high risk blocker for SOC2 and GDPR audits." },
+    { "speaker": "Meera Iyer", "role": "Growth & Marketing", "duration_s": 7.3, "text": "However, I'm worried about losing raw audio proof when customers dispute a transcript accuracy issue." },
+    { "speaker": "Zoya Khan", "role": "Security & Compliance", "duration_s": 9.8, "text": "I propose storing only diarized transcripts, speaker attribution, and encryption audit trails with zero raw audio persisted." },
+    { "speaker": "Nikhil Verma", "role": "Backend Lead", "duration_s": 7.9, "text": "I agree with Zoya's zero-audio security model. It simplifies canary rollout and cuts storage risk dramatically." },
+    { "speaker": "Tara Banerjee", "role": "Release Ops", "duration_s": 7.2, "text": "From a compliance and privacy view, Zoya's zero-audio guarantee is essential for enterprise approval." },
+    { "speaker": "Priya Nair", "role": "Design Director", "duration_s": 6.8, "text": "Adding to Zoya's point, we should show a live privacy badge inside the header to build trust." },
+    { "speaker": "Ananya Verma", "role": "Customer Success", "duration_s": 6.5, "text": "Agreed. I'll update our onboarding FAQ and customer support runbook tomorrow." },
+    { "speaker": "Zoya Khan", "role": "Security & Compliance", "duration_s": 6.0, "text": "Let's adopt the zero-audio security and phased beta rollout plan." },
+
+    { "speaker": "Kriti Bose", "role": "UX Researcher", "duration_s": 8.4, "text": "Before we wrap, let's talk about UX onboarding and dashboard retention for 20-speaker meetings." },
+    { "speaker": "Priya Nair", "role": "Design Director", "duration_s": 7.9, "text": "We should make the speaker color ribbon compact and allow clicking any avatar to filter every chart and timeline." },
+    { "speaker": "Maya Krishnan", "role": "ML Engineer", "duration_s": 8.6, "text": "Building on Priya's UX idea, let's scale the influence network graph radially so all 20 speakers stay readable without overlapping." },
+    { "speaker": "Kriti Bose", "role": "UX Researcher", "duration_s": 6.7, "text": "Great idea Maya. User tests show instant filtering dramatically improves onboarding retention." },
+    { "speaker": "Ananya Verma", "role": "Customer Success", "duration_s": 6.2, "text": "I'll share the pilot cohort invite list with the team tomorrow." },
+    { "speaker": "Neha Kulkarni", "role": "Mobile Lead", "duration_s": 5.9, "text": "Mobile team will ship the updated 20-speaker timeline and live record button by Friday." },
+    { "speaker": "Aarav Mehta", "role": "Product Lead", "duration_s": 6.3, "text": "Everything is settled and approved. Let's lock in all five decisions and ship the beta." }
+  ]
+}
