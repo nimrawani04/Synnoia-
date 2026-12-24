@@ -1,0 +1,218 @@
+@import "tailwindcss";
+
+:root {
+  --stage: #0e0904;
+  --fibre-hi: #f7e6c4;
+  --fibre-gold: #e7bd64;
+  --fibre-deep: #a56e36;
+  --ink: #f5f4f7;
+  --ink-muted: rgba(245, 244, 247, 0.62);
+  --card: #151210;
+  --card-elev: #1b1612;
+  --card-border: rgba(231, 189, 100, 0.14);
+  --u: min(calc(100vw / 1440), calc(100vh / 900));
+}
+
+@media (max-width: 820px), (max-aspect-ratio: 1/1) {
+  :root {
+    --u: calc(100vw / 430);
+  }
+}
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--stage);
+    color: var(--ink);
+    font-family: "Geist", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: rgba(231, 189, 100, 0.3);
+    color: #fff;
+  }
+
+  code,
+  .font-mono {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+  }
+}
+
+/* Warm carbon-gold panels matching the #151210 design language */
+.glass-panel {
+  background: rgba(21, 18, 16, 0.92);
+  border: 1px solid rgba(231, 189, 100, 0.14);
+  backdrop-filter: blur(16px);
+}
+
+.glass-card {
+  background: rgba(27, 22, 18, 0.85);
+  border: 1px solid rgba(231, 189, 100, 0.11);
+}
+
+.gold-gradient-bg {
+  background: linear-gradient(135deg, #f4d898 0%, #e7bd64 48%, #c8913f 100%);
+}
+
+.gold-bar-3d {
+  background: linear-gradient(180deg, #f7e6c4 0%, #e7bd64 38%, #a56e36 100%);
+  box-shadow:
+    inset 1px 0 0 rgba(255, 255, 255, 0.38),
+    inset -1px 0 0 rgba(0, 0, 0, 0.35),
+    0 6px 24px rgba(231, 189, 100, 0.18);
+}
+
+/* Eyebrow typography per Energy Fibres brief */
+.eyebrow-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: max(11px, calc(12 * var(--u)));
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(245, 244, 247, 0.82);
+}
+
+.eyebrow-ring {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  border: 1.5px solid #e7bd64;
+  box-shadow: 0 0 10px rgba(231, 189, 100, 0.55);
+  flex-shrink: 0;
+  position: relative;
+}
+
+.eyebrow-ring::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 9999px;
+  background: #f7e6c4;
+}
+
+/* Intro clip-path wipe for primary CTA */
+@keyframes pillWipeIn {
+  from {
+    clip-path: inset(0 100% 0 0 round 9999px);
+    opacity: 0.3;
+  }
+  to {
+    clip-path: inset(0 0% 0 0 round 9999px);
+    opacity: 1;
+  }
+}
+
+.cta-wipe-in {
+  animation: pillWipeIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.55s both;
+}
+
+.hero-para-in {
+  animation: fadeSlideIn 0.45s ease-out 0.65s both;
+}
+
+.hero-btn2-in {
+  animation: fadeSlideIn 0.35s ease-out 0.8s both;
+}
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Subtle dark readability scrim & shadow so text is ALWAYS crisp over bright gold fibres */
+.text-readability {
+  text-shadow:
+    0 2px 18px rgba(14, 9, 4, 0.94),
+    0 1px 4px rgba(14, 9, 4, 0.9);
+}
+
+.hero-scrim {
+  position: relative;
+}
+
+.hero-scrim::before {
+  content: "";
+  position: absolute;
+  inset: -48px -56px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 32% 48%,
+    rgba(14, 9, 4, 0.86) 0%,
+    rgba(14, 9, 4, 0.58) 46%,
+    rgba(14, 9, 4, 0) 76%
+  );
+}
+
+/* Portrait layout: push hero text into lower dark space below the upper gold fan */
+.hero-position {
+  left: max(22px, calc(71 * var(--u)));
+  top: 50%;
+  margin-top: calc(-185 * var(--u));
+}
+
+.secb-position {
+  left: max(22px, calc(71 * var(--u)));
+  top: 50%;
+  margin-top: calc(12 * var(--u));
+}
+
+@media (max-width: 820px), (max-aspect-ratio: 1/1) {
+  .hero-position {
+    top: auto;
+    bottom: 7vh;
+    margin-top: 0;
+    left: 22px;
+    right: 22px;
+  }
+
+  .secb-position {
+    top: auto;
+    bottom: 10vh;
+    margin-top: 0;
+    left: 22px;
+    right: 22px;
+  }
+}
+
+/* Dashboard internal scrollbar */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(231, 189, 100, 0.25);
+  border-radius: 9999px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(231, 189, 100, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cta-wipe-in,
+  .hero-para-in,
+  .hero-btn2-in {
+    animation: none !important;
+    clip-path: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
