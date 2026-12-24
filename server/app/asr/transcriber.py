@@ -24,6 +24,18 @@ class Transcriber:
         self._whisper = None
         self._whisper_lock = threading.Lock()
 
+    def _resolve_model_name(self) -> str:
+        """Prefer configured model; when 'auto', pick any locally cached faster-whisper model first."""
+        wanted = settings.whisper_model
+        if wanted and wanted != "auto":
+            return wanted
+        hub = Path.home() / ".cache" / "huggingface" / "hub"
+        for candidate in ("small", "base.en", "base", "tiny.en", "tiny"):
+            folder = hub / f"models--Systran--faster-whisper-{candidate}"
+            if folder.exists():
+                return candidate
+        return "tiny.en"
+
     def status(self) -> dict:
         has_whisper = False
         try:
@@ -31,12 +43,13 @@ class Transcriber:
             has_whisper = True
         except ImportError:
             pass
+        resolved = self._resolve_model_name()
         return {
             "sarvam_configured": bool(settings.sarvam_api_key),
             "whisper_installed": has_whisper,
-            "whisper_model": settings.whisper_model,
+            "whisper_model": resolved,
             "provider": "Sarvam Saaras v4" if settings.sarvam_api_key else (
-                f"faster-whisper ({settings.whisper_model})" if has_whisper else "browser_only"
+                f"faster-whisper ({resolved})" if has_whisper else "browser_only"
             ),
         }
 
@@ -46,8 +59,12 @@ class Transcriber:
         with self._whisper_lock:
             if self._whisper is None:
                 from faster_whisper import WhisperModel
-                log.info("Loading local faster-whisper model: %s", settings.whisper_model)
-                self._whisper = WhisperModel(settings.whisper_model, device="cpu", compute_type="int8")
+                model_name = self._resolve_model_name()
+                log.info("Loading local faster-whisper model: %s", model_name)
+                try:
+                    self._whisper = WhisperModel(model_name, device="cpu", compute_type="int8", local_files_only=True)
+                except Exception:
+                    self._whisper = WhisperModel(model_name, device="cpu", compute_type="int8")
         return self._whisper
 
     def transcribe_file(self, audio_path: Path, language: str = "en") -> tuple[str, str]:
@@ -92,7 +109,7 @@ class Transcriber:
         segments, _info = model.transcribe(
             str(audio_path),
             language=language if language != "auto" else None,
-            vad_filter=True,
+            vad_filter=False,
             beam_size=1,
         )
         return " ".join(seg.text.strip() for seg in segments if seg.text.strip()).strip()

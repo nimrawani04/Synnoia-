@@ -42,7 +42,7 @@ class Settings:
     gemini_model: str = _clean_env("GEMINI_MODEL", "gemini-2.0-flash")
     llm_timeout_s: float = float(os.getenv("LLM_TIMEOUT_S", "4.0"))
     sarvam_api_key: str = _clean_env("SARVAM_API_KEY")
-    whisper_model: str = _clean_env("WHISPER_MODEL", "small")
+    whisper_model: str = _clean_env("WHISPER_MODEL", "auto")
     speaker_threshold: float = float(os.getenv("SPEAKER_THRESHOLD", "0.70"))
     turn_pause_s: float = float(os.getenv("TURN_PAUSE_S", "0.55"))
     # 0 = unlimited speakers (supports large classrooms, town halls, etc.)

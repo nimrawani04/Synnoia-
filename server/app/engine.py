@@ -329,6 +329,20 @@ class MeetingEngine:
             raise ValueError("No clear speech detected in the recording. Please speak closer to the mic and try again.")
 
         transcribed_count = 0
+        pending_turns: list[tuple[str, str, float, str]] = []
+        for spk_id, _start_s, dur_s, seg_audio in segments:
+            text, src = transcriber.transcribe_pcm(seg_audio)
+            if not text:
+                continue
+            pending_turns.append((spk_id, text, dur_s, src))
+
+        if not pending_turns:
+            raise ValueError(
+                "Audio was recorded, but Whisper could not transcribe any words. "
+                "Please check your microphone volume and speak clearly."
+            )
+
+        # Only swap active_state AFTER we actually have real transcribed turns!
         async with self._lock:
             if not append:
                 now = _now_iso()
@@ -344,15 +358,11 @@ class MeetingEngine:
             else:
                 state = self.active_state
 
-            for spk_id, _start_s, dur_s, seg_audio in segments:
-                text, src = transcriber.transcribe_pcm(seg_audio)
-                if not text:
-                    continue
+            for spk_id, text, dur_s, src in pending_turns:
                 transcribed_count += 1
                 spk, _ = self._get_or_create_speaker(spk_id.replace("S", "Speaker "), "Participant")
                 analyze_and_append_turn(state, spk, text, duration_s=dur_s, source=src)
-            if transcribed_count == 0:
-                raise ValueError("Audio was recorded, but no words could be transcribed. Try speaking clearly for 2+ seconds.")
+
             # Auto-name new recordings from what was actually discussed + date & time
             if not append and state.analytics.summary.suggested_title:
                 stamp = datetime.now().strftime("%b %d, %Y · %I:%M %p")
